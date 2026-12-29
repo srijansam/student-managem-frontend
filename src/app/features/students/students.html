@@ -134,11 +134,12 @@
       <td>{{ student.age }}</td>
 
       <td>
-        <button class="btn btn-sm btn-warning me-2">
+        <button class="btn btn-sm btn-warning me-2"
+         (click)="openEditForm(student)">
           Edit
         </button>
 
-        <button class="btn btn-sm btn-danger">
+        <button class="btn btn-sm btn-danger" (click)="deleteStudent(student.id)">
           Delete
         </button>
       </td>
@@ -150,13 +151,90 @@
       </td>
     </tr>
   }
-
+ 
 </tbody>
 
 
         </table>
 
       </div>
+       @if (showEditForm) {
+  <div class="modal d-block" tabindex="-1">
+    <div class="modal-dialog">
+      <div class="modal-content">
+
+        <div class="modal-header">
+          <h5 class="modal-title">Edit Student</h5>
+
+          <button
+            type="button"
+            class="btn-close"
+            (click)="showEditForm = false">
+          </button>
+        </div>
+
+        <form
+          #editStudentForm="ngForm"
+          (ngSubmit)="updateStudent()">
+
+          <div class="modal-body">
+
+            <div class="mb-3">
+              <label class="form-label">Name</label>
+              <input
+                type="text"
+                class="form-control"
+                [(ngModel)]="editStudent.name"
+                name="name"
+                required>
+            </div>
+
+            <div class="mb-3">
+              <label class="form-label">Email</label>
+              <input
+                type="email"
+                class="form-control"
+                [(ngModel)]="editStudent.email"
+                name="email"
+                required
+                email>
+            </div>
+
+            <div class="mb-3">
+              <label class="form-label">Age</label>
+              <input
+                type="number"
+                class="form-control"
+                [(ngModel)]="editStudent.age"
+                name="age"
+                required
+                min="1">
+            </div>
+
+          </div>
+
+          <div class="modal-footer">
+            <button
+              type="button"
+              class="btn btn-secondary"
+              (click)="showEditForm = false">
+              Cancel
+            </button>
+
+            <button
+              type="submit"
+              class="btn btn-primary"
+              [disabled]="editStudentForm.invalid">
+              Update Student
+            </button>
+          </div>
+
+        </form>
+
+      </div>
+    </div> 
+  </div>
+}
 
     </div>
 

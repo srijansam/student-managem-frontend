@@ -20,4 +20,19 @@ export class StudentService {
   return this.http.post<Student>(this.apiUrl, student);
 }
 
+updateStudent(
+  id: number,
+  student: Omit<Student, 'id'>
+): Observable<Student> {
+
+  return this.http.put<Student>(
+    `${this.apiUrl}/${id}`,
+    student
+  );
+
+}
+deleteStudent(id: number): Observable<void> {
+  return this.http.delete<void>(`${this.apiUrl}/${id}`);
+}
+
 }

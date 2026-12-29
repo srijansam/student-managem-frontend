@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
 import { StudentService } from './studentservice';
 import { Student } from './studentInterface';
 import {FormsModule} from "@angular/forms";
@@ -18,12 +18,22 @@ export class Students implements OnInit {
   age: 0
 };
 
-  constructor(private studentService: StudentService) {}
+showEditForm: boolean = false;
+
+editStudent: Student = {
+  id: 0,
+  name: '',
+  email: '',
+  age: 0
+};
+
+  constructor(private studentService: StudentService,private cdr: ChangeDetectorRef) {}
 
   ngOnInit(): void {
     this.studentService.getAllStudents().subscribe({
       next: (data) => {
         this.students = data;
+        this.cdr.detectChanges(); // Trigger change detection after updating the students array
         console.log(data);
       },
       error: (error) => {
@@ -56,5 +66,76 @@ export class Students implements OnInit {
   });
 
 }
+openEditForm(student: Student): void {
 
+  this.editStudent = { ...student };
+
+  this.showEditForm = true;
+
+}
+updateStudent(): void {
+
+  console.log('Update button clicked');
+
+  this.studentService.updateStudent(
+    this.editStudent.id,
+    this.editStudent
+  ).subscribe({
+
+    next: (data) => {
+
+      const index = this.students.findIndex(
+        student => student.id === data.id
+      );
+
+      if (index !== -1) {
+        this.students[index] = data;
+      }
+
+      this.showEditForm = false;
+
+      // Tell Angular to update the view
+      this.cdr.detectChanges();
+
+      console.log('Student updated successfully', data);
+    },
+
+    error: (error) => {
+      console.error('Error updating student:', error);
+    }
+
+  });
+
+}
+deleteStudent(id: number): void {
+
+  const confirmed = confirm(
+    'Are you sure you want to delete this student?'
+  );
+
+  if (!confirmed) {
+    return;
+  }
+
+  this.studentService.deleteStudent(id).subscribe({
+
+    next: () => {
+
+      this.students = this.students.filter(
+        student => student.id !== id
+      );
+
+      this.cdr.detectChanges();
+
+      console.log('Student deleted successfully');
+
+    },
+
+    error: (error) => {
+      console.error('Error deleting student:', error);
+    }
+
+  });
+
+}
 }
