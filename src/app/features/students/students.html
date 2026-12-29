@@ -9,10 +9,88 @@
       </p>
     </div>
 
-    <button class="btn btn-primary">
+    <button class="btn btn-primary" (click)="showAddForm = true">
       + Add Student
     </button>
+    @if (showAddForm) {
 
+  <div class="modal d-block" tabindex="-1"
+       style="background: rgba(0,0,0,0.5);">
+
+    <div class="modal-dialog modal-dialog-centered">
+
+      <div class="modal-content">
+
+        <div class="modal-header">
+          <h5 class="modal-title">Add New Student</h5>
+
+          <button type="button"
+                  class="btn-close"
+                  (click)="showAddForm = false">
+          </button>
+        </div>
+
+        <form #studentForm="ngForm"
+              (ngSubmit)="addStudent()">
+
+          <div class="modal-body">
+
+            <div class="mb-3">
+              <label class="form-label">Name</label>
+
+              <input type="text"
+                     class="form-control"
+                     name="name"
+                     [(ngModel)]="newStudent.name"
+                     required>
+            </div>
+
+            <div class="mb-3">
+              <label class="form-label">Email</label>
+
+              <input type="email"
+                     class="form-control"
+                     name="email"
+                     [(ngModel)]="newStudent.email"
+                     required
+                     email>
+            </div>
+
+            <div class="mb-3">
+              <label class="form-label">Age</label>
+
+              <input type="number"
+                     class="form-control"
+                     name="age"
+                     [(ngModel)]="newStudent.age"
+                     required
+                     min="1">
+            </div>
+
+          </div>
+
+          <div class="modal-footer">
+
+            <button type="button"
+                    class="btn btn-secondary"
+                    (click)="showAddForm = false">
+              Cancel
+            </button>
+
+            <button type="submit"
+                    class="btn btn-primary"
+                    [disabled]="studentForm.invalid">
+              Save Student
+            </button>
+
+          </div>
+
+        </form>
+
+      </div>
+    </div>
+  </div>
+}
   </div>
 
   <div class="card shadow-sm">
@@ -46,6 +124,7 @@
 
           
 <tbody>
+  
 
   @for (student of students; track student.id) {
     <tr>
