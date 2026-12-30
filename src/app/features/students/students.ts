@@ -26,7 +26,7 @@ editStudent: Student = {
   email: '',
   age: 0
 };
-
+searchText: string = '';
   constructor(private studentService: StudentService,private cdr: ChangeDetectorRef) {}
 
   ngOnInit(): void {
@@ -136,6 +136,18 @@ deleteStudent(id: number): void {
     }
 
   });
+
+}
+get filteredStudents(): Student[] {
+
+  return this.students.filter(student =>
+
+    student.name.toLowerCase().includes(this.searchText.toLowerCase()) ||
+
+    student.email.toLowerCase().includes(this.searchText.toLowerCase()) ||
+    student.id.toString().includes(this.searchText)
+
+  );
 
 }
 }
