@@ -49,27 +49,48 @@ pageSize: number = 5;
 
   addStudent(): void {
 
-  this.studentService.addStudent(this.newStudent).subscribe({
+  const name = this.newStudent.name.trim();
+  const email = this.newStudent.email.trim();
+  const age = Number(this.newStudent.age);
+
+  // Prevent invalid data from being submitted
+  if (!name || !email || !Number.isFinite(age) || age < 1) {
+    alert('Please enter valid student details.');
+    return;
+  }
+
+  const student = {
+    name: name,
+    email: email,
+    age: age
+  };
+
+  this.studentService.addStudent(student).subscribe({
 
     next: (data) => {
-      this.students.push(data);
 
-      this.newStudent = {
-        name: '',
-        email: '',
-        age: 0
-      };
+  this.students.push(data);
 
-      this.showAddForm = false;
-      console.log('Student added successfully', data);
-    },
-    
+  this.newStudent = {
+    name: '',
+    email: '',
+    age: 0
+  };
+
+  alert('Student added successfully!');
+
+  this.showAddForm = false;
+
+  this.cdr.detectChanges();
+
+  console.log('Student added successfully', data);
+},
+
     error: (error) => {
       console.error('Error adding student:', error);
     }
 
   });
-
 }
 openEditForm(student: Student): void {
 
@@ -157,13 +178,10 @@ get filteredStudents(): Student[] {
 }
 
 get paginatedStudents(): Student[] {
-
   const startIndex = (this.currentPage - 1) * this.pageSize;
-
   const endIndex = startIndex + this.pageSize;
 
-  return this.filteredStudents.slice(startIndex, endIndex);
-
+  return this.sortedStudents.slice(startIndex, endIndex);
 }
 get totalPages(): number {
   return Math.ceil(this.filteredStudents.length / this.pageSize);
@@ -178,6 +196,12 @@ nextPage(): void {
   if (this.currentPage < this.totalPages) {
     this.currentPage++;
   }
+}
+
+get sortedStudents(): Student[] {
+  return [...this.filteredStudents].sort((a, b) =>
+    a.name.localeCompare(b.name)
+  );
 }
 
 }
