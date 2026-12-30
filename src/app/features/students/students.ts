@@ -27,6 +27,11 @@ editStudent: Student = {
   age: 0
 };
 searchText: string = '';
+
+currentPage: number = 1;
+
+pageSize: number = 5;
+
   constructor(private studentService: StudentService,private cdr: ChangeDetectorRef) {}
 
   ngOnInit(): void {
@@ -150,4 +155,29 @@ get filteredStudents(): Student[] {
   );
 
 }
+
+get paginatedStudents(): Student[] {
+
+  const startIndex = (this.currentPage - 1) * this.pageSize;
+
+  const endIndex = startIndex + this.pageSize;
+
+  return this.filteredStudents.slice(startIndex, endIndex);
+
+}
+get totalPages(): number {
+  return Math.ceil(this.filteredStudents.length / this.pageSize);
+}
+previousPage(): void {
+  if (this.currentPage > 1) {
+    this.currentPage--;
+  }
+}
+
+nextPage(): void {
+  if (this.currentPage < this.totalPages) {
+    this.currentPage++;
+  }
+}
+
 }
